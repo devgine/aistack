@@ -50,6 +50,25 @@ docker compose exec ollama ollama run ministral-hermes "Bonjour"
 docker compose exec ollama ollama ps
 ```
 
+## Bot simple (alternative légère à Hermes)
+
+Relaie les messages privés Telegram à Ollama, avec un prompt court et la réponse affichée au fil
+de la génération. Aucun outil d'agent. L'historique (10 messages) est perdu au redémarrage.
+
+1. Créer un second bot avec `@BotFather` et renseigner `SIMPLE_BOT_TOKEN` dans `.env`.
+2. Lancer :
+
+```bash
+docker compose stop hermes-agent
+docker compose --profile bot up -d --build ollama telegram-bot
+docker compose --profile bot logs -f telegram-bot
+```
+
+Commande `/reset` : nouvelle conversation.
+
+Le bot et Hermes utilisent des tailles de contexte différentes : les faire tourner en alternance
+oblige Ollama à recharger le modèle. Comparer les deux avec un seul actif à la fois.
+
 ## Changer de modèle
 
 ```bash

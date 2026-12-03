@@ -1,0 +1,38 @@
+name: aistack
+
+services:
+  ollama:
+    image: ghcr.io/devgine/aistack/ollama-ministral:${OLLAMA_IMAGE_TAG:-latest}
+    build: ./ollama
+    restart: unless-stopped
+    # Aucun port publié : l'API Ollama n'a pas d'authentification
+
+  hermes-agent:
+    image: nousresearch/hermes-agent:${HERMES_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?à définir dans .env}
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:?à définir dans .env}
+      # Délai long pour l'inférence sur CPU (secondes)
+      HERMES_API_TIMEOUT: "1800"
+    volumes:
+      - hermes-data:/opt/data
+    # Configure le modèle local à chaque démarrage, puis lance la passerelle
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        hermes config set model.provider custom
+        hermes config set model.base_url http://ollama:11434/v1
+        hermes config set model.api_key ollama
+        hermes config set model.default ministral-hermes
+        hermes config set model.context_length 65536
+        hermes config set model.ollama_num_ctx 65536
+        exec hermes gateway run
+
+volumes:
+  hermes-data:

@@ -1,0 +1,79 @@
+name: Build et push de l'image Ollama
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["ollama/**", ".github/workflows/docker-publish.yml"]
+  pull_request:
+    paths: ["ollama/**", ".github/workflows/docker-publish.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-publish-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}/ollama-ministral
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Connexion à ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags et labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=tag
+            type=ref,event=pr
+            type=sha
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: ./ollama
+          platforms: linux/amd64
+          load: true
+          tags: local/ollama-ministral:test
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Test (le modèle répond)
+        run: |
+          docker run -d --name test local/ollama-ministral:test
+          for i in $(seq 1 30); do docker exec test ollama list > /dev/null 2>&1 && break; sleep 2; done
+          docker exec test ollama show ministral-hermes
+          timeout 600 docker exec test ollama run ministral-hermes "Réponds par un seul mot : bonjour"
+
+      - name: Logs en cas d'échec
+        if: failure()
+        run: docker logs test || true
+
+      - name: Push
+        if: github.event_name != 'pull_request'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          echo "$TAGS" | while read -r tag; do
+            docker tag local/ollama-ministral:test "$tag"
+            docker push "$tag"
+          done

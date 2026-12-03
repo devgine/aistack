@@ -32,6 +32,8 @@ services:
         hermes config set model.default ministral-hermes
         hermes config set model.context_length 65536
         hermes config set model.ollama_num_ctx 65536
+        # "false" désactive la réflexion, non gérée par Ministral ("none" serait enregistré vide)
+        hermes config set agent.reasoning_effort false
         exec hermes gateway run
 
 volumes:

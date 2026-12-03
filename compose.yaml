@@ -36,5 +36,23 @@ services:
         hermes config set agent.reasoning_effort false
         exec hermes gateway run
 
+  # Alternative légère à Hermes : simple relais Telegram -> Ollama
+  telegram-bot:
+    profiles: [bot]
+    build: ./bot
+    image: aistack/telegram-bot:local
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      # Token distinct de celui de Hermes : un token ne sert qu'à un seul programme à la fois
+      TELEGRAM_BOT_TOKEN: ${SIMPLE_BOT_TOKEN:-}
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:?à définir dans .env}
+      OLLAMA_MODEL: ${SIMPLE_BOT_MODEL:-ministral-hermes}
+      OLLAMA_NUM_CTX: ${SIMPLE_BOT_NUM_CTX:-8192}
+    read_only: true
+    cap_drop: [ALL]
+
 volumes:
   hermes-data:

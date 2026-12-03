@@ -69,6 +69,22 @@ Commande `/reset` : nouvelle conversation.
 Le bot et Hermes utilisent des tailles de contexte différentes : les faire tourner en alternance
 oblige Ollama à recharger le modèle. Comparer les deux avec un seul actif à la fois.
 
+## Interface web (Open WebUI)
+
+```bash
+docker compose --profile web up -d ollama open-webui
+docker compose --profile web logs -f open-webui
+```
+
+Ouvrir `http://localhost:3000` sur la VM, ou depuis un autre poste après avoir ouvert un tunnel :
+
+```bash
+ssh -L 3000:localhost:3000 utilisateur@IP_DE_LA_VM
+```
+
+Le premier compte créé est l'administrateur. Choisir le modèle `ministral-hermes`.
+Sur CPU, désactiver la génération automatique des titres, tags et questions de suivi.
+
 ## Changer de modèle
 
 ```bash

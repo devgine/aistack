@@ -54,5 +54,24 @@ services:
     read_only: true
     cap_drop: [ALL]
 
+  # Interface de chat dans le navigateur
+  open-webui:
+    profiles: [web]
+    image: ghcr.io/open-webui/open-webui:${OPEN_WEBUI_VERSION:-main}
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      # Clé de session : à fixer dans .env pour rester connecté après recréation du conteneur
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:-}
+    ports:
+      # Accessible depuis la VM uniquement (tunnel SSH depuis un autre poste)
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - webui-data:/app/backend/data
+
 volumes:
+  webui-data:
   hermes-data:

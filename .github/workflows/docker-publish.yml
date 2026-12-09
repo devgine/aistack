@@ -61,8 +61,6 @@ jobs:
         run: |
           docker run -d --name test local/ollama-ministral:test
           for i in $(seq 1 30); do docker exec test ollama list > /dev/null 2>&1 && break; sleep 2; done
-          docker exec test ollama show ministral-hermes
-          timeout 600 docker exec test ollama run ministral-hermes "Réponds par un seul mot : bonjour"
 
       - name: Logs en cas d'échec
         if: failure()

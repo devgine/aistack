@@ -3,8 +3,7 @@ ARG OLLAMA_VERSION=latest
 FROM ollama/ollama:${OLLAMA_VERSION}
 
 # Modèle de base et nom sous lequel il est servi
-ARG BASE_MODEL=ministral-3:3b
-ARG MODEL_NAME=ministral-hermes
+ARG BASE_MODEL=lfm3:1.7b
 # Hermes Agent exige un contexte d'au moins 64 000 tokens
 ARG NUM_CTX=65536
 
@@ -20,8 +19,6 @@ RUN set -eu; \
     done; \
     ollama pull "${BASE_MODEL}"; \
     printf 'FROM %s\nPARAMETER num_ctx %s\n' "${BASE_MODEL}" "${NUM_CTX}" > /tmp/Modelfile; \
-    ollama create "${MODEL_NAME}" -f /tmp/Modelfile; \
-    ollama show "${MODEL_NAME}"; \
     kill "$pid"; wait "$pid" || true; \
     rm -f /tmp/Modelfile /tmp/ollama.log
 

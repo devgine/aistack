@@ -3,7 +3,8 @@ ARG OLLAMA_VERSION=latest
 FROM ollama/ollama:${OLLAMA_VERSION}
 
 # Modèle de base et nom sous lequel il est servi
-ARG BASE_MODEL=gemma4:e4b
+#ARG BASE_MODEL=gemma4:e4b
+ARG BASE_MODEL=qwen3.6:35b-a3b
 # Hermes Agent exige un contexte d'au moins 64 000 tokens
 ARG NUM_CTX=65536
 

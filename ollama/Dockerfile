@@ -3,7 +3,7 @@ ARG OLLAMA_VERSION=latest
 FROM ollama/ollama:${OLLAMA_VERSION}
 
 # Modèle de base et nom sous lequel il est servi
-ARG BASE_MODEL=lfm3:1.7b
+ARG BASE_MODEL=qwen3:8b
 ARG MINI_MODEL=nemotron-3.5-decision
 # Hermes Agent exige un contexte d'au moins 64 000 tokens
 ARG NUM_CTX=65536

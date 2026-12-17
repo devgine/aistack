@@ -18,7 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  IMAGE: ghcr.io/${{ github.repository }}/ollama-ministral
+  OLLAMA_IMAGE: ghcr.io/${{ github.repository }}/ollama
+  COLIBRI_IMAGE: ghcr.io/${{ github.repository }}/colibri
 
 jobs:
   build:
@@ -41,7 +42,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.IMAGE }}
+          images: ${{ env.OLLAMA_IMAGE }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=ref,event=tag
@@ -54,12 +55,12 @@ jobs:
           context: ./ollama
           platforms: linux/amd64
           load: true
-          tags: local/ollama-ministral:test
+          tags: local/ollama:test
           labels: ${{ steps.meta.outputs.labels }}
 
       - name: Test (le modèle répond)
         run: |
-          docker run -d --name test local/ollama-ministral:test
+          docker run -d --name test local/ollama:test
           for i in $(seq 1 30); do docker exec test ollama list > /dev/null 2>&1 && break; sleep 2; done
 
       - name: Logs en cas d'échec
@@ -72,6 +73,6 @@ jobs:
           TAGS: ${{ steps.meta.outputs.tags }}
         run: |
           echo "$TAGS" | while read -r tag; do
-            docker tag local/ollama-ministral:test "$tag"
+            docker tag local/ollama:test "$tag"
             docker push "$tag"
           done

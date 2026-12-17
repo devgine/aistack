@@ -4,7 +4,6 @@ FROM ollama/ollama:${OLLAMA_VERSION}
 
 # Modèle de base et nom sous lequel il est servi
 ARG BASE_MODEL=gemma4:e4b
-ARG BIG_MODEL=deepseek-v4-flash
 # Hermes Agent exige un contexte d'au moins 64 000 tokens
 ARG NUM_CTX=65536
 
@@ -20,8 +19,6 @@ RUN set -eu; \
     done; \
     ollama pull "${BASE_MODEL}"; \
     printf 'FROM %s\nPARAMETER num_ctx %s\n' "${BASE_MODEL}" "${NUM_CTX}" > /tmp/Modelfile; \
-    ollama pull "${BIG_MODEL}"; \
-    printf 'FROM %s\nPARAMETER num_ctx %s\n' "${BIG_MODEL}" "${NUM_CTX}" > /tmp/Modelfile; \
     kill "$pid"; wait "$pid" || true; \
     rm -f /tmp/Modelfile /tmp/ollama.log
 

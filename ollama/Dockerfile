@@ -3,8 +3,7 @@ ARG OLLAMA_VERSION=latest
 FROM ollama/ollama:${OLLAMA_VERSION}
 
 # Modèle de base et nom sous lequel il est servi
-ARG BASE_MODEL=qwen3:8b
-ARG MINI_MODEL=nemotron-3.5-decision
+ARG BASE_MODEL=gemma4:e4b
 # Hermes Agent exige un contexte d'au moins 64 000 tokens
 ARG NUM_CTX=65536
 
@@ -20,8 +19,6 @@ RUN set -eu; \
     done; \
     ollama pull "${BASE_MODEL}"; \
     printf 'FROM %s\nPARAMETER num_ctx %s\n' "${BASE_MODEL}" "${NUM_CTX}" > /tmp/Modelfile; \
-    ollama pull "${MINI_MODEL}"; \
-    printf 'FROM %s\nPARAMETER num_ctx %s\n' "${MINI_MODEL}" "${NUM_CTX}" > /tmp/Modelfile; \
     kill "$pid"; wait "$pid" || true; \
     rm -f /tmp/Modelfile /tmp/ollama.log
 
